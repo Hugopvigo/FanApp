@@ -14,9 +14,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -103,7 +104,7 @@ internal fun StarRatingBar(
             (1..5).forEach { star ->
                 val selected = rating != null && star <= rating
                 Icon(
-                    imageVector = if (selected) Icons.Filled.Star else Icons.Filled.StarBorder,
+                    imageVector = if (selected) Icons.Filled.Star else ImageVector.vectorResource(R.drawable.ic_star_border),
                     contentDescription = "$star",
                     tint = if (selected) fanColors.gradientAccent.first()
                     else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
@@ -314,7 +315,7 @@ internal fun StepperControl(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 IconButton(onClick = onDecrement, enabled = value > minValue) {
-                    Icon(Icons.Default.Remove, contentDescription = "-", modifier = Modifier.size(18.dp))
+                    Icon(painter = painterResource(R.drawable.ic_remove), contentDescription = "-", modifier = Modifier.size(18.dp))
                 }
                 Text(
                     text = "$value",

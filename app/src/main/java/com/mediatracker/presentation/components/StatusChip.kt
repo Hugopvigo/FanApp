@@ -17,14 +17,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -128,11 +126,12 @@ val ItemStatus.statusIcon: String
     }
 
 val ItemStatus.tabIcon: ImageVector
+    @Composable
     get() = when (this) {
-        ItemStatus.WATCHLIST    -> Icons.Outlined.Bookmark
-        ItemStatus.IN_PROGRESS  -> Icons.Outlined.PlayCircle
+        ItemStatus.WATCHLIST    -> ImageVector.vectorResource(R.drawable.ic_bookmark_outline)
+        ItemStatus.IN_PROGRESS  -> ImageVector.vectorResource(R.drawable.ic_play_circle_outline)
         ItemStatus.COMPLETED    -> Icons.Outlined.CheckCircle
-        ItemStatus.ABANDONED    -> Icons.Outlined.Cancel
+        ItemStatus.ABANDONED    -> ImageVector.vectorResource(R.drawable.ic_cancel_outline)
     }
 
 fun ItemStatus.fanColor(fanColors: FanAppColors): Color = when (this) {

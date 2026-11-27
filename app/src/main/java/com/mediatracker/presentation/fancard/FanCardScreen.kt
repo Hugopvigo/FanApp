@@ -20,7 +20,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -51,7 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import com.mediatracker.R
 import com.mediatracker.domain.model.UserItem
 import com.mediatracker.presentation.components.GradientPoster
@@ -526,7 +527,7 @@ private fun RatingFanCard(
                     (1..5).forEach { star ->
                         Icon(
                             imageVector = if (star <= rating) Icons.Filled.Star
-                            else Icons.Filled.StarBorder,
+                            else ImageVector.vectorResource(R.drawable.ic_star_border),
                             contentDescription = null,
                             modifier = Modifier.size(28.dp),
                             tint = if (star <= rating) MaterialTheme.fanAppColors.gradientAccent.first()
@@ -550,7 +551,7 @@ private fun MiniStars(rating: Int, fanColors: FanAppColors) {
     Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
         (1..5).forEach { star ->
             Icon(
-                imageVector = if (star <= rating) Icons.Filled.Star else Icons.Filled.StarBorder,
+                imageVector = if (star <= rating) Icons.Filled.Star else ImageVector.vectorResource(R.drawable.ic_star_border),
                 contentDescription = null,
                 modifier = Modifier.size(12.dp),
                 tint = if (star <= rating) MaterialTheme.fanAppColors.gradientAccent.first()

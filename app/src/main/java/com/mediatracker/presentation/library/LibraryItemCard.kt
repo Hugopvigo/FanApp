@@ -13,7 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import androidx.compose.ui.res.stringResource
 import com.mediatracker.R
 import com.mediatracker.domain.model.MediaType
@@ -200,7 +201,7 @@ fun LibraryItemCard(
                 (1..5).forEach { star ->
                     Icon(
                         imageVector = if (star <= userItem.userRating) Icons.Filled.Star
-                        else Icons.Filled.StarBorder,
+                        else ImageVector.vectorResource(R.drawable.ic_star_border),
                         contentDescription = null,
                         modifier = Modifier.size(12.dp),
                         tint = if (star <= userItem.userRating) fanColors.gradientAccent.first()

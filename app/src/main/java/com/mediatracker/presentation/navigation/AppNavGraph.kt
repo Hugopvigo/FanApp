@@ -57,10 +57,11 @@ import com.mediatracker.presentation.theme.AppTheme
 import com.mediatracker.presentation.theme.LocalAppTheme
 import com.mediatracker.presentation.theme.ThemeScreen
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 
 @Composable
 fun AppNavGraph(
@@ -156,7 +157,7 @@ private fun MainScreen(
         labelResProfile  = R.string.nav_profile,
         iconHome         = Icons.Default.Home,
         iconDiscover     = Icons.Default.Search,
-        iconLibrary      = Icons.AutoMirrored.Filled.LibraryBooks,
+        iconLibrary      = ImageVector.vectorResource(R.drawable.ic_library_books),
         iconProfile      = Icons.Default.Person,
     )
 
