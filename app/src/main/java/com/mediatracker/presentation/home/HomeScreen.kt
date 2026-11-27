@@ -6,17 +6,14 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,82 +82,88 @@ private fun HomeScreenContent(
         state.isLoading -> HomeLoadingSkeleton()
         state.error != null && state.trending.isEmpty() -> EmptyState(stringResource(R.string.error_generic))
         else -> {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 16.dp),
             ) {
-                Spacer(Modifier.statusBarsPadding())
-
-                HomeHeader()
-
-                GreetingLine(userName = state.userName, currentStreak = state.currentStreak)
-
-                Spacer(Modifier.height(20.dp))
-
-                val featured = state.trending.firstOrNull()
-                if (featured != null) {
-                    FeaturedCard(item = featured, onClick = { onItemClick(featured) })
+                item(key = "header") {
+                    Spacer(Modifier.statusBarsPadding())
+                    HomeHeader()
+                    GreetingLine(userName = state.userName, currentStreak = state.currentStreak)
                     Spacer(Modifier.height(20.dp))
                 }
 
+                val featured = state.trending.firstOrNull()
+                if (featured != null) {
+                    item(key = "featured") {
+                        FeaturedCard(item = featured, onClick = { onItemClick(featured) })
+                        Spacer(Modifier.height(20.dp))
+                    }
+                }
+
                 if (state.continueWatching.isNotEmpty()) {
-                    SectionHeader(
-                        title = stringResource(R.string.home_continue),
-                        action = stringResource(R.string.home_see_all),
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    ContinueRow(items = state.continueWatching, onItemClick = onItemClick)
-                    Spacer(Modifier.height(24.dp))
+                    item(key = "continue") {
+                        SectionHeader(
+                            title = stringResource(R.string.home_continue),
+                            action = stringResource(R.string.home_see_all),
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        ContinueRow(items = state.continueWatching, onItemClick = onItemClick)
+                        Spacer(Modifier.height(24.dp))
+                    }
                 }
 
                 val trendingRest = state.trending.drop(1)
                 if (trendingRest.isNotEmpty()) {
-                    SectionHeader(title = stringResource(R.string.home_trending))
-                    Spacer(Modifier.height(10.dp))
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        items(trendingRest, key = { it.id }) { item ->
-                            MediaCard(item = item, onClick = { onItemClick(item) })
+                    item(key = "trending") {
+                        SectionHeader(title = stringResource(R.string.home_trending))
+                        Spacer(Modifier.height(10.dp))
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(trendingRest, key = { it.id }) { item ->
+                                MediaCard(item = item, onClick = { onItemClick(item) })
+                            }
                         }
+                        Spacer(Modifier.height(24.dp))
                     }
-                    Spacer(Modifier.height(24.dp))
                 }
 
                 if (state.favorites.isNotEmpty()) {
-                    SectionHeader(
-                        title = stringResource(R.string.home_favorites),
-                        action = stringResource(R.string.home_see_all),
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        items(state.favorites, key = { it.id }) { item ->
-                            MediaCard(item = item, onClick = { onItemClick(item) }, showFavBadge = true)
+                    item(key = "favorites") {
+                        SectionHeader(
+                            title = stringResource(R.string.home_favorites),
+                            action = stringResource(R.string.home_see_all),
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(state.favorites, key = { it.id }) { item ->
+                                MediaCard(item = item, onClick = { onItemClick(item) }, showFavBadge = true)
+                            }
                         }
+                        Spacer(Modifier.height(24.dp))
                     }
-                    Spacer(Modifier.height(24.dp))
                 }
 
                 if (state.recent.isNotEmpty()) {
-                    SectionHeader(title = stringResource(R.string.home_recent))
-                    Spacer(Modifier.height(10.dp))
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        items(state.recent, key = { it.id }) { item ->
-                            MediaCard(item = item, onClick = { onItemClick(item) })
+                    item(key = "recent") {
+                        SectionHeader(title = stringResource(R.string.home_recent))
+                        Spacer(Modifier.height(10.dp))
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(state.recent, key = { it.id }) { item ->
+                                MediaCard(item = item, onClick = { onItemClick(item) })
+                            }
                         }
+                        Spacer(Modifier.height(24.dp))
                     }
-                    Spacer(Modifier.height(24.dp))
                 }
-
-                Spacer(Modifier.height(16.dp))
             }
         }
     }

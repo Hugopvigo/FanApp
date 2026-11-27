@@ -1,5 +1,6 @@
 package com.mediatracker.presentation.home
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mediatracker.data.auth.AuthDataSource
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@Immutable
 data class HomeUiState(
     val userName: String? = null,
     val currentStreak: Int = 0,
