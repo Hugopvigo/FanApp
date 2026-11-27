@@ -24,8 +24,8 @@ android {
         applicationId = "com.mediatracker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -49,6 +49,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -75,9 +76,14 @@ android {
     }
 }
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     // Core
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation("androidx.appcompat:appcompat:1.7.1")
 
@@ -87,7 +93,7 @@ dependencies {
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
-    implementation(libs.compose.material.icons)
+    implementation(libs.compose.material.icons.core)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.manifest)
 
@@ -126,8 +132,12 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
 
-    // Images
+    // Images (Coil 3)
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
+    // Baseline Profiles
+    implementation(libs.androidx.profileinstaller)
 
     // Charts
     implementation(libs.vico.compose.m3)
@@ -138,8 +148,10 @@ dependencies {
     // DataStore
     implementation(libs.datastore.preferences)
 
-    // Google Sign-In
-    implementation(libs.play.services.auth)
+    // Google Sign-In (Credential Manager)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     // In-App Review
     implementation(libs.play.review.ktx)

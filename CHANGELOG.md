@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.1.0 — Modernización Android 16 y rendimiento (2026-11-25)
+
+### Changed
+- **Google Sign-In → Credential Manager**: migración desde `play-services-auth` deprecado a `androidx.credentials` (`1.5.0`) + `googleid` (`1.1.1`).
+- **SplashScreen API (Android 12+)**: arranque nativo con `androidx.core:core-splashscreen` manteniendo el splash hasta leer DataStore (elimina el spinner inicial).
+- **Edge-to-Edge completo**: sincronizado el contraste de `statusBar` y `navigationBar` con el tema activo.
+- **Per-App Language (Android 13+)**: añadido `locales_config.xml`, `android:localeConfig` y uso nativo de `LocaleManager` en API 33+.
+- **Rendimiento y peso**: `HomeScreen` migrado a `LazyColumn`, Coil 2 → Coil 3 (`3.2.0`), `@Immutable` en `FanAppColors` y `UiState` principales, `isShrinkResources = true` en release, `androidx.profileinstaller` y sustitución de `material-icons-extended` por 8 Vector Drawables XML + `material-icons-core`.
+- **Build y Room**: habilitado `org.gradle.configuration-cache=true` y `exportSchema = true` en `AppDatabase` (esquema v11 en `app/schemas/`).
+- Subida de versión a `1.1.0` (`versionCode = 3`).
+
 ## Calidad visual y UI tests (2026-11-17)
 
 ### Fixed
