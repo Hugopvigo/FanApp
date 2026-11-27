@@ -20,6 +20,8 @@
     <string name="login_button">Sign in</string>
     <string name="register_button">Create account</string>
     <string name="login_google">Continue with Google</string>
+    <string name="login_google_no_account">No Google account found on this device.</string>
+    <string name="login_google_error">Could not sign in with Google. Try again.</string>
     <string name="login_switch_to_register">Don\'t have an account? Sign up</string>
     <string name="login_switch_to_login">Already have an account? Sign in</string>
 

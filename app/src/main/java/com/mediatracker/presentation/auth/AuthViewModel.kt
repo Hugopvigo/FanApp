@@ -83,6 +83,10 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun onGoogleSignInError(message: String) {
+        _state.update { it.copy(isLoading = false, error = message) }
+    }
+
     fun login() {
         val s = _state.value
         val emailError = validateEmail(s.email)

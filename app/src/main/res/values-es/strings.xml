@@ -20,6 +20,8 @@
     <string name="login_button">Iniciar sesión</string>
     <string name="register_button">Crear cuenta</string>
     <string name="login_google">Continuar con Google</string>
+    <string name="login_google_no_account">No se encontró ninguna cuenta de Google en este dispositivo.</string>
+    <string name="login_google_error">No se pudo iniciar sesión con Google. Inténtalo de nuevo.</string>
     <string name="login_switch_to_register">¿No tienes cuenta? Regístrate</string>
     <string name="login_switch_to_login">¿Ya tienes cuenta? Inicia sesión</string>
 

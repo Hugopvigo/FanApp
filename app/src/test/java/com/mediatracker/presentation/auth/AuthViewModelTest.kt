@@ -113,6 +113,13 @@ class AuthViewModelTest {
     }
 
     @Test
+    fun `onGoogleSignInError updates error state and clears loading`() {
+        viewModel.onGoogleSignInError("Google error")
+        assertFalse(viewModel.state.value.isLoading)
+        assertEquals("Google error", viewModel.state.value.error)
+    }
+
+    @Test
     fun `email validation rejects empty email`() {
         viewModel.updateEmail("")
         viewModel.login()

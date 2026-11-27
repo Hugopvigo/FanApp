@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,15 +55,21 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.google.android.gms.common.api.ApiException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.mediatracker.R
 import com.mediatracker.presentation.theme.fanAppColors
+import kotlinx.coroutines.launch
+import timber.log.Timber
 
 @Composable
 fun LoginScreen(
@@ -74,20 +81,8 @@ fun LoginScreen(
     val fanColors = MaterialTheme.fanAppColors
     val accentBrush = Brush.linearGradient(fanColors.gradientAccent)
     val context = LocalContext.current
-
-    val googleLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        try {
-            val account = GoogleSignIn.getSignedInAccountFromIntent(result.data)
-                .getResult(ApiException::class.java)
-            account.idToken?.let { viewModel.onGoogleSignIn(it) }
-        } catch (e: ApiException) {
-            if (e.statusCode != 16) {
-                viewModel.clearError()
-            }
-        }
-    }
+    val coroutineScope = rememberCoroutineScope()
+    val credentialManager = remember(context) { CredentialManager.create(context) }
 
     val resetSentMessage = stringResource(R.string.forgot_password_sent)
     LaunchedEffect(state.error) {
@@ -279,16 +274,49 @@ fun LoginScreen(
 
                 Spacer(Modifier.height(16.dp))
 
-        val webClientId = stringResource(R.string.default_web_client_id)
-        OutlinedButton(
-            onClick = {
-                val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                    .requestIdToken(webClientId)
-                    .requestEmail()
-                    .build()
-                val client = GoogleSignIn.getClient(context, gso)
-                googleLauncher.launch(client.signInIntent)
-            },
+                val webClientId = stringResource(R.string.default_web_client_id)
+                val googleNoAccountMessage = stringResource(R.string.login_google_no_account)
+                val googleErrorMessage = stringResource(R.string.login_google_error)
+                OutlinedButton(
+                    onClick = {
+                        coroutineScope.launch {
+                            try {
+                                val googleIdOption = GetGoogleIdOption.Builder()
+                                    .setFilterByAuthorizedAccounts(false)
+                                    .setServerClientId(webClientId)
+                                    .setAutoSelectEnabled(false)
+                                    .build()
+                                val request = GetCredentialRequest.Builder()
+                                    .addCredentialOption(googleIdOption)
+                                    .build()
+                                val result = credentialManager.getCredential(
+                                    context = context,
+                                    request = request,
+                                )
+                                val credential = result.credential
+                                if (credential is CustomCredential &&
+                                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                                ) {
+                                    val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                                    viewModel.onGoogleSignIn(googleIdTokenCredential.idToken)
+                                } else {
+                                    Timber.w("Unexpected credential type: %s", credential.type)
+                                    viewModel.onGoogleSignInError(googleErrorMessage)
+                                }
+                            } catch (_: GetCredentialCancellationException) {
+                                // User dismissed the credential sheet
+                            } catch (e: NoCredentialException) {
+                                Timber.w(e, "No Google credentials available")
+                                viewModel.onGoogleSignInError(googleNoAccountMessage)
+                            } catch (e: GoogleIdTokenParsingException) {
+                                Timber.e(e, "Failed to parse Google ID token")
+                                viewModel.onGoogleSignInError(googleErrorMessage)
+                            } catch (e: GetCredentialException) {
+                                Timber.e(e, "Credential Manager sign-in failed")
+                                viewModel.onGoogleSignInError(googleErrorMessage)
+                            }
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
