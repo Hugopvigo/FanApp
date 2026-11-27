@@ -7,6 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -27,6 +28,7 @@ enum class AppTheme {
     }
 }
 
+@Immutable
 data class FanAppColors(
     val statusWant: Color,
     val statusProgress: Color,
@@ -310,8 +312,11 @@ fun MediaTrackerTheme(
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as Activity).window
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !effectiveTheme.isDark
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            val insetsController = WindowCompat.getInsetsController(window, view)
+            val useLightSystemBars = !effectiveTheme.isDark
+            insetsController.isAppearanceLightStatusBars = useLightSystemBars
+            insetsController.isAppearanceLightNavigationBars = useLightSystemBars
         }
     }
 

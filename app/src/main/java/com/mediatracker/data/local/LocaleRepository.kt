@@ -1,6 +1,9 @@
 package com.mediatracker.data.local
 
+import android.app.LocaleManager
 import android.content.Context
+import android.os.Build
+import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.datastore.core.DataStore
@@ -46,10 +49,17 @@ class LocaleRepository @Inject constructor(
             "en" -> "en"
             else -> code
         }
-        AppCompatDelegate.setApplicationLocales(
-            if (tags.isEmpty()) LocaleListCompat.getEmptyLocaleList()
-            else LocaleListCompat.forLanguageTags(tags),
-        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val localeManager = context.getSystemService(LocaleManager::class.java)
+            localeManager?.applicationLocales =
+                if (tags.isEmpty()) LocaleList.getEmptyLocaleList()
+                else LocaleList.forLanguageTags(tags)
+        } else {
+            AppCompatDelegate.setApplicationLocales(
+                if (tags.isEmpty()) LocaleListCompat.getEmptyLocaleList()
+                else LocaleListCompat.forLanguageTags(tags),
+            )
+        }
     }
 
     suspend fun applyStoredLocales() {

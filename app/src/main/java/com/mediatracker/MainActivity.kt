@@ -6,15 +6,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.mediatracker.data.local.LocaleRepository
 import com.mediatracker.data.local.OnboardingRepository
@@ -40,6 +38,7 @@ class MainActivity : ComponentActivity() {
     data class DetailDeepLink(val apiId: String, val mediaType: MediaType)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
@@ -50,6 +49,8 @@ class MainActivity : ComponentActivity() {
         var appTheme by mutableStateOf(AppTheme.Fantasy)
         var useSystemTheme by mutableStateOf(false)
         var onboardingNeeded by mutableStateOf<Boolean?>(null)
+
+        splashScreen.setKeepOnScreenCondition { onboardingNeeded == null }
 
         lifecycleScope.launch {
             onboardingNeeded = !onboardingRepository.isOnboardingCompleted()
@@ -66,14 +67,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MediaTrackerTheme(appTheme = appTheme, useSystemTheme = useSystemTheme) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    if (onboardingNeeded == null) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            CircularProgressIndicator()
-                        }
-                    } else {
+                    onboardingNeeded?.let { needsOnboarding ->
                         AppNavGraph(
                             onThemeChange = { theme ->
                                 appTheme = theme
@@ -90,7 +84,7 @@ class MainActivity : ComponentActivity() {
                             },
                             pendingDetailDeepLink = pendingDetail,
                             onDetailDeepLinkConsumed = { pendingDetail = null },
-                            onboardingNeeded = onboardingNeeded ?: false,
+                            onboardingNeeded = needsOnboarding,
                             onOnboardingComplete = {
                                 lifecycleScope.launch {
                                     onboardingRepository.markOnboardingCompleted()
